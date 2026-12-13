@@ -1,5 +1,5 @@
 // Hard-coded data for a weekly schedule. There is no backend.
-// All names, the clinic and the address are made up.
+// All names are made up. The vet clinic (Eläinlääkäri Punaturkki, Kuopio) is a real place.
 
 // Each persona has its own round profile picture: one photo and four drawn cats.
 export const personas = [
@@ -46,7 +46,7 @@ const weekShifts = [
   { id: 's9', day: 'Fri', week: 0, date: dateOf('Fri'), time: '7–10', type: 'Morning feeding', volunteer: 'Elias', cats: ['miro', 'nopo'] },
   {
     id: 's10', day: 'Fri', week: 0, date: dateOf('Fri'), time: '10:00', type: 'Vet trip', volunteer: 'Jari', cats: ['miro'],
-    trip: { cat: 'miro', carrier: 'Large blue carrier, shelf 2', clinic: 'Tassu Vet Clinic', address: 'Koivukatu 5, Juva', appointment: '10:30' },
+    trip: { cat: 'miro', carrier: 'Large blue carrier, shelf 2', clinic: 'Eläinlääkäri Punaturkki', address: 'Satamakatu 20, 70100 Kuopio', coordinate: '62.89096,27.69332', appointment: '10:30' },
   },
   { id: 's11', day: 'Fri', week: 0, date: dateOf('Fri'), time: '17–19', type: 'Evening feeding', volunteer: 'Mikko', needs: 'medication', cats: ['patka', 'miro'] },
   { id: 's12', day: 'Sat', week: 0, date: dateOf('Sat'), time: '7–10', type: 'Morning feeding', volunteer: 'Leo', cats: ['miro', 'nopo'] },

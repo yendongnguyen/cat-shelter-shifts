@@ -17,7 +17,10 @@ export default function ShiftDetailScreen({ persona, shift, shifts, changes = []
 
   const openMap = () => {
     // UI-8 → R11: open the phone's map app with the clinic's address (F8)
-    Linking.openURL(`https://maps.apple.com/?q=${encodeURIComponent(shift.trip.clinic + ', ' + shift.trip.address)}`);
+    // Drop the pin on the clinic's coordinate, with the clinic's name on the place card,
+    // so Maps does not have to guess the place from a name or an address.
+    const { coordinate, clinic } = shift.trip;
+    Linking.openURL(`https://maps.apple.com/place?coordinate=${coordinate}&name=${encodeURIComponent(clinic)}`);
   };
 
   return (
