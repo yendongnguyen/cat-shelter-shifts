@@ -1,6 +1,9 @@
 import { trainingLabels } from './data';
 
-export const shiftLabel = (s) => `${s.day} ${s.time} · ${s.type}`;
+// Weekday and date of a shift, e.g. "Mon 14/12/2026".
+export const dayLabel = (s) => (s.date ? `${s.day} ${s.date}` : s.day);
+
+export const shiftLabel = (s) => `${dayLabel(s)} ${s.time} · ${s.type}`;
 
 // The shift that comes after this one in the week (for handover notes).
 export function nextShift(shifts, shiftId) {
@@ -13,6 +16,19 @@ export function previousShift(shifts, shiftId) {
 }
 
 export const myShifts = (shifts, name) => shifts.filter((s) => s.volunteer === name);
+
+// When a shift is over: its date (DD/MM/YYYY) and the end of its time ("17–19" ends
+// at 19:00; a single time like "10:00" counts as the end).
+export function shiftEnd(s) {
+  const [d, m, y] = s.date.split('/').map(Number);
+  const end = String(s.time).split('–').pop();
+  const [h, min = 0] = end.split(':').map(Number);
+  return new Date(y, m - 1, d, h, min);
+}
+
+// R1: the volunteer's next shift is the first one that is not over yet.
+export const nextMyShift = (shifts, name, now = new Date()) =>
+  myShifts(shifts, name).find((s) => !s.date || shiftEnd(s) > now) || null;
 
 // R2: "As usual" while no change affects the volunteer's shift.
 export function myStatus(changes, shift) {

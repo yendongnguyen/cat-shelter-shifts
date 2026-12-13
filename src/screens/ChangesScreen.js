@@ -1,11 +1,10 @@
 import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
 import { T, colors, styles, StatusWord, Button, SectionTitle, Card, Row } from '../ui';
 import { CatFace, ShiftIcon } from '../icons';
-import { myShifts, myStatus, changeStatus, changeText, missingTraining, nb } from '../logic';
+import { nextMyShift, myStatus, changeStatus, changeText, missingTraining, nb, dayLabel } from '../logic';
 
 export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen }) {
-  const mine = myShifts(shifts, persona.name);
-  const next = mine[0];
+  const next = nextMyShift(shifts, persona.name);
   const byId = Object.fromEntries(shifts.map((s) => [s.id, s]));
   const order = shifts.map((s) => s.id);
   const list = [...changes].sort((a, b) => order.indexOf(a.shiftId) - order.indexOf(b.shiftId));
@@ -21,7 +20,7 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
           <View style={hero.bubble1} /><View style={hero.bubble2} />
           <View style={hero.cat}><CatFace size={96} fur="#fdede4" inner="#f6b38f" eyes="#7a2f10" /></View>
           <T size={15} semi color="#ffe9dc">Your next shift</T>
-          <T size={30} bold color="#fff" style={{ marginTop: 4, marginRight: 90 }}>{next.day} {nb(next.time)}</T>
+          <T size={30} bold color="#fff" style={{ marginTop: 4, marginRight: 90 }}>{dayLabel(next)} {nb(next.time)}</T>
           <T size={17} color="#fff" style={{ marginRight: 90 }}>{next.type}</T>
           <View style={[styles.word, { backgroundColor: '#fff' }]} testID="my-next-status">
             <T size={14} semi color={myStatus(changes, next) === 'As usual' ? colors.mintInk : colors.orangeInk}>
@@ -36,7 +35,7 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
           <View style={hero.cat}><CatFace size={96} fur="#fdede4" inner="#f6b38f" eyes="#7a2f10" /></View>
           <T size={15} semi color="#ffe9dc">{persona.role}</T>
           <T size={24} bold color="#fff" style={{ marginTop: 4, marginRight: 90 }}>
-            {persona.role === 'Coordinator' ? 'All changes of this week' : 'No shifts this week'}
+            {persona.role === 'Coordinator' ? 'All changes of this week' : 'No upcoming shifts'}
           </T>
           <T size={16} color="#fff" style={{ marginRight: 90 }}>
             {persona.role === 'Coordinator' ? 'are listed below.' : 'Take an open shift below.'}
@@ -71,7 +70,7 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
               <View style={[styles.row, { alignItems: 'flex-start' }]}>
                 <ShiftIcon type={s.type} size={36} />
                 <View style={{ flex: 1 }}>
-                  <T size={15} color={colors.muted}>{s.day} {nb(s.time)} · {s.type}</T>
+                  <T size={15} color={colors.muted}>{dayLabel(s)} {nb(s.time)} · {s.type}</T>
                   <T size={17} semi>{changeText(c, s)}</T>
                   <StatusWord status={status} />
                   {status === 'Open' && (missing ? (

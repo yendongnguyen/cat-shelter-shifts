@@ -3,7 +3,7 @@ import { ScrollView, View, TextInput, Linking } from 'react-native';
 import { T, colors, styles, Button, SectionTitle, StatusWord, Card, Row, ScaleContext } from '../ui';
 import { CatFace, ShiftIcon } from '../icons';
 import { cats } from '../data';
-import { previousShift, missingTraining, nb } from '../logic';
+import { previousShift, missingTraining, nb, dayLabel } from '../logic';
 
 export default function ShiftDetailScreen({ persona, shift, shifts, notes, onSaveNote, onTake }) {
   const [draft, setDraft] = useState('');
@@ -25,7 +25,7 @@ export default function ShiftDetailScreen({ persona, shift, shifts, notes, onSav
         <View style={styles.row}>
           <ShiftIcon type={shift.type} size={56} />
           <View style={{ flex: 1 }}>
-            <T size={26} bold>{shift.day} {nb(shift.time)}</T>
+            <T size={26} bold>{dayLabel(shift)} {nb(shift.time)}</T>
             <T size={17} color={colors.muted}>{shift.type}</T>
           </View>
         </View>

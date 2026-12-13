@@ -1,4 +1,4 @@
-// Hard-coded data for one week. There is no backend.
+// Hard-coded data for a weekly schedule. There is no backend.
 // All names, the clinic and the address are made up.
 
 // Each persona has its own round profile picture: one photo and four drawn cats.
@@ -20,28 +20,47 @@ export const cats = {
   nopo: { name: 'Nöpö', note: 'Shy. Feed in the back room.', fur: '#3a3330', inner: '#8c7c74', eyes: '#f2c14e' },
 };
 
+// The shifts repeat every week. Dates are worked out from today: the app shows
+// the current week (Monday to Sunday), and on Sunday also the week after it.
+// Dates are shown as DD/MM/YYYY.
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const today = new Date();
+const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+const isSunday = today.getDay() === 0;
+function dateOf(day, week = 0) {
+  const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + WEEKDAYS.indexOf(day) + 7 * week);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
 // One week of shifts in time order. volunteer: null means the shift is open.
-export const initialShifts = [
-  { id: 's1', day: 'Mon', time: '7–10', type: 'Morning feeding', volunteer: 'Ville', cats: ['miro', 'nopo'] },
-  { id: 's2', day: 'Mon', time: '17–19', type: 'Evening feeding', volunteer: 'Elias', needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's3', day: 'Tue', time: '7–10', type: 'Morning feeding', volunteer: 'Pirkko', cats: ['miro', 'nopo'] },
-  { id: 's4', day: 'Tue', time: '17–19', type: 'Evening feeding', volunteer: 'Mikko', needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's5', day: 'Wed', time: '7–10', type: 'Morning feeding', volunteer: 'Elias', cats: ['miro', 'nopo'] },
-  { id: 's6', day: 'Wed', time: '17–19', type: 'Evening feeding', volunteer: 'Ville', needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's7', day: 'Thu', time: '7–10', type: 'Morning feeding', volunteer: 'Mikko', cats: ['miro', 'nopo'] },
-  { id: 's8', day: 'Thu', time: '17–19', type: 'Evening feeding', volunteer: null, needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's9', day: 'Fri', time: '7–10', type: 'Morning feeding', volunteer: 'Elias', cats: ['miro', 'nopo'] },
+const weekShifts = [
+  { id: 's1', day: 'Mon', week: 0, date: dateOf('Mon'), time: '7–10', type: 'Morning feeding', volunteer: 'Ville', cats: ['miro', 'nopo'] },
+  { id: 's2', day: 'Mon', week: 0, date: dateOf('Mon'), time: '17–19', type: 'Evening feeding', volunteer: 'Elias', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's3', day: 'Tue', week: 0, date: dateOf('Tue'), time: '7–10', type: 'Morning feeding', volunteer: 'Pirkko', cats: ['miro', 'nopo'] },
+  { id: 's4', day: 'Tue', week: 0, date: dateOf('Tue'), time: '17–19', type: 'Evening feeding', volunteer: 'Mikko', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's5', day: 'Wed', week: 0, date: dateOf('Wed'), time: '7–10', type: 'Morning feeding', volunteer: 'Elias', cats: ['miro', 'nopo'] },
+  { id: 's6', day: 'Wed', week: 0, date: dateOf('Wed'), time: '17–19', type: 'Evening feeding', volunteer: 'Ville', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's7', day: 'Thu', week: 0, date: dateOf('Thu'), time: '7–10', type: 'Morning feeding', volunteer: 'Mikko', cats: ['miro', 'nopo'] },
+  { id: 's8', day: 'Thu', week: 0, date: dateOf('Thu'), time: '17–19', type: 'Evening feeding', volunteer: null, needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's9', day: 'Fri', week: 0, date: dateOf('Fri'), time: '7–10', type: 'Morning feeding', volunteer: 'Elias', cats: ['miro', 'nopo'] },
   {
-    id: 's10', day: 'Fri', time: '10:00', type: 'Vet trip', volunteer: 'Jari', cats: ['miro'],
+    id: 's10', day: 'Fri', week: 0, date: dateOf('Fri'), time: '10:00', type: 'Vet trip', volunteer: 'Jari', cats: ['miro'],
     trip: { cat: 'miro', carrier: 'Large blue carrier, shelf 2', clinic: 'Tassu Vet Clinic', address: 'Koivukatu 5, Juva', appointment: '10:30' },
   },
-  { id: 's11', day: 'Fri', time: '17–19', type: 'Evening feeding', volunteer: 'Mikko', needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's12', day: 'Sat', time: '7–10', type: 'Morning feeding', volunteer: 'Leo', cats: ['miro', 'nopo'] },
-  { id: 's13', day: 'Sat', time: '12–15', type: 'Adoption visits', volunteer: null, cats: [] },
-  { id: 's14', day: 'Sat', time: '17–19', type: 'Evening feeding', volunteer: 'Elias', needs: 'medication', cats: ['patka', 'miro'] },
-  { id: 's15', day: 'Sun', time: '7–10', type: 'Morning feeding', volunteer: 'Aino', cats: ['miro', 'nopo'] },
-  { id: 's16', day: 'Sun', time: '17–19', type: 'Evening feeding', volunteer: 'Ville', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's11', day: 'Fri', week: 0, date: dateOf('Fri'), time: '17–19', type: 'Evening feeding', volunteer: 'Mikko', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's12', day: 'Sat', week: 0, date: dateOf('Sat'), time: '7–10', type: 'Morning feeding', volunteer: 'Leo', cats: ['miro', 'nopo'] },
+  { id: 's13', day: 'Sat', week: 0, date: dateOf('Sat'), time: '12–15', type: 'Adoption visits', volunteer: null, cats: [] },
+  { id: 's14', day: 'Sat', week: 0, date: dateOf('Sat'), time: '17–19', type: 'Evening feeding', volunteer: 'Elias', needs: 'medication', cats: ['patka', 'miro'] },
+  { id: 's15', day: 'Sun', week: 0, date: dateOf('Sun'), time: '7–10', type: 'Morning feeding', volunteer: 'Aino', cats: ['miro', 'nopo'] },
+  { id: 's16', day: 'Sun', week: 0, date: dateOf('Sun'), time: '17–19', type: 'Evening feeding', volunteer: 'Ville', needs: 'medication', cats: ['patka', 'miro'] },
 ];
+
+// week 0 is this week. On Sunday the same shifts are added for next week (week 1),
+// with their own ids and no changes yet.
+export const initialShifts = isSunday
+  ? [...weekShifts, ...weekShifts.map((s) => ({ ...s, id: `${s.id}-next`, week: 1, date: dateOf(s.day, 1) }))]
+  : weekShifts;
 
 // Changes to the regular schedule this week.
 // kind: cancelled | swapped | newTrip. takenBy is set when an open shift is taken.
@@ -54,5 +73,5 @@ export const initialChanges = [
 
 // Handover notes, written on a shift and shown on the next shift.
 export const initialNotes = {
-  s7: { text: 'Miro ate little this morning. Cat litter is running low.', by: 'Mikko', time: 'Thu 9:50' },
+  s7: { text: 'Miro ate little this morning. Cat litter is running low.', by: 'Mikko', time: `Thu ${dateOf('Thu')} 9:50` },
 };

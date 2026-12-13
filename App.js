@@ -5,7 +5,7 @@ import { useFonts, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold } 
 import { personas, initialShifts, initialChanges, initialNotes } from './src/data';
 import { colors, T, Button, ScaleContext } from './src/ui';
 import { CatFace, Paw, ListIcon, Avatar } from './src/icons';
-import { nb } from './src/logic';
+import { nb, dayLabel } from './src/logic';
 import ChangesScreen from './src/screens/ChangesScreen';
 import ShiftDetailScreen from './src/screens/ShiftDetailScreen';
 import MyShiftsScreen from './src/screens/MyShiftsScreen';
@@ -40,7 +40,7 @@ export default function App() {
   const saveNote = (shiftId, text) => {
     const s = shifts.find((x) => x.id === shiftId);
     const now = new Date();
-    const time = `${s.day} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const time = `${dayLabel(s)} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
     setNotes((all) => ({ ...all, [shiftId]: { text, by: persona.name, time } }));
   };
 
@@ -128,7 +128,7 @@ export default function App() {
           <View style={s.overlay}>
             {confirmShift && (
               <View style={s.sheet} testID="confirm-sheet">
-                <T size={22} bold>Give up {confirmShift.day} {nb(confirmShift.time)}?</T>
+                <T size={22} bold>Give up {dayLabel(confirmShift)} {nb(confirmShift.time)}?</T>
                 <T size={17} style={{ marginVertical: 12 }}>
                   The shift will show as open to everyone, so another volunteer can take it.
                 </T>
