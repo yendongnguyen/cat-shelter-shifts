@@ -20,13 +20,13 @@ export const cats = {
   nopo: { name: 'Nöpö', note: 'Shy. Feed in the back room.', fur: '#3a3330', inner: '#8c7c74', eyes: '#f2c14e' },
 };
 
-// The shifts repeat every week. Dates are worked out from today: the app shows
-// the current week (Monday to Sunday), and on Sunday also the week after it.
+// The shifts repeat every week. Dates are worked out from today: the data holds
+// the current week (Monday to Sunday) and the week after it, so the "Next 7 days"
+// strip always has shifts. My shifts shows next week only on Sunday.
 // Dates are shown as DD/MM/YYYY.
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const today = new Date();
 const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-const isSunday = today.getDay() === 0;
 function dateOf(day, week = 0) {
   const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + WEEKDAYS.indexOf(day) + 7 * week);
   const pad = (n) => String(n).padStart(2, '0');
@@ -56,11 +56,12 @@ const weekShifts = [
   { id: 's16', day: 'Sun', week: 0, date: dateOf('Sun'), time: '17–19', type: 'Evening feeding', volunteer: 'Ville', needs: 'medication', cats: ['patka', 'miro'] },
 ];
 
-// week 0 is this week. On Sunday the same shifts are added for next week (week 1),
+// week 0 is this week. The same shifts are added for next week (week 1),
 // with their own ids and no changes yet.
-export const initialShifts = isSunday
-  ? [...weekShifts, ...weekShifts.map((s) => ({ ...s, id: `${s.id}-next`, week: 1, date: dateOf(s.day, 1) }))]
-  : weekShifts;
+export const initialShifts = [
+  ...weekShifts,
+  ...weekShifts.map((s) => ({ ...s, id: `${s.id}-next`, week: 1, date: dateOf(s.day, 1) })),
+];
 
 // Changes to the regular schedule this week.
 // kind: cancelled | swapped | newTrip. takenBy is set when an open shift is taken.

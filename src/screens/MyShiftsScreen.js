@@ -5,8 +5,8 @@ import { myShifts, myStatus, nb, dayLabel } from '../logic';
 
 export default function MyShiftsScreen({ persona, shifts, changes, onOpen, onCantCome, largeText, onLargeText }) {
   const mine = myShifts(shifts, persona.name);
-  // On Sunday the schedule also holds next week (week 1): show it as its own section.
-  const weeks = shifts.some((s) => s.week === 1) ? [0, 1] : [0];
+  // Next week (week 1) is shown as its own section only on Sunday.
+  const weeks = new Date().getDay() === 0 ? [0, 1] : [0];
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
       {weeks.map((w) => {

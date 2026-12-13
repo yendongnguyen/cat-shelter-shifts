@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
 import { T, colors, styles, StatusWord, Button, SectionTitle, Card, Row } from '../ui';
-import { CatFace, ShiftIcon } from '../icons';
-import { nextMyShift, myStatus, changeStatus, changeText, missingTraining, nb, dayLabel } from '../logic';
+import { CatFace, ShiftIcon, Paw } from '../icons';
+import { nextMyShift, nextSevenDays, isDone, myStatus, changeStatus, changeText, missingTraining, nb, dayLabel } from '../logic';
 
 export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen }) {
   const next = nextMyShift(shifts, persona.name);
+  const days = nextSevenDays(shifts, persona);
+  const [pickedDay, setPickedDay] = useState(null); // day opened in the 7-day strip
+  const picked = days.find((d) => d.key === pickedDay);
   const byId = Object.fromEntries(shifts.map((s) => [s.id, s]));
   const order = shifts.map((s) => s.id);
   const list = [...changes].sort((a, b) => order.indexOf(a.shiftId) - order.indexOf(b.shiftId));
@@ -41,6 +45,56 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
             {persona.role === 'Coordinator' ? 'are listed below.' : 'Take an open shift below.'}
           </T>
         </View>
+      )}
+
+      {/* Next 7 days: one tile per day from today, with a status word for each day (R13: never colour alone) */}
+      <SectionTitle>Next 7 days</SectionTitle>
+      <Card style={week.strip} testID="next-7-days">
+        {days.map((d) => {
+          const look = dayLook[d.status];
+          return (
+            <Pressable
+              key={d.key}
+              disabled={d.status === 'None'}
+              onPress={() => setPickedDay(pickedDay === d.key ? null : d.key)}
+              accessibilityState={{ selected: pickedDay === d.key }}
+              testID={`day-${d.key}`}
+              accessibilityLabel={`${d.day} ${d.date}: ${look.label}`}
+              style={({ pressed }) => [week.day, { backgroundColor: look.bg }, pickedDay === d.key && week.picked, pressed && { opacity: 0.8 }]}
+            >
+              <T size={13} color={colors.muted} numberOfLines={1} adjustsFontSizeToFit>{d.day}</T>
+              {d.status === 'Yours'
+                ? <View style={week.icon}><Paw size={20} color={colors.orangeInk} /></View>
+                : <T size={20} bold color={look.num} numberOfLines={1} adjustsFontSizeToFit>{d.num}</T>}
+              <T size={11} semi={d.status === 'Yours' || d.status === 'Open'} color={look.fg} numberOfLines={1} adjustsFontSizeToFit>{look.label}</T>
+            </Pressable>
+          );
+        })}
+      </Card>
+
+      {/* Every shift of the day picked in the strip, also the ones that are already done */}
+      {picked && (
+        <Card style={{ padding: 0, overflow: 'hidden', marginTop: 10 }} testID="day-shifts">
+          {picked.shiftIds.map((id, i) => {
+            const s = byId[id];
+            const done = isDone(s);
+            const who = s.volunteer === persona.name ? 'You' : s.volunteer || 'Nobody yet';
+            return (
+              <Row key={id} first={i === 0} onPress={() => onOpen(id)} testID={`day-shift-${id}`}>
+                <View style={[styles.row, { opacity: done ? 0.6 : 1 }]}>
+                  <ShiftIcon type={s.type} size={36} />
+                  <View style={{ flex: 1 }}>
+                    <T size={15} color={colors.muted}>{dayLabel(s)} {nb(s.time)}</T>
+                    <T size={17} semi>{s.type}</T>
+                    <T size={15} color={done ? colors.muted : s.volunteer ? colors.text : colors.orangeInk}>
+                      {done ? `✓ Done · ${who}` : s.volunteer ? who : '● Open · nobody yet'}
+                    </T>
+                  </View>
+                </View>
+              </Row>
+            );
+          })}
+        </Card>
       )}
 
       {/* Summary tiles: how many changes of each kind, like the category tiles of the reference */}
@@ -93,6 +147,22 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
     </ScrollView>
   );
 }
+
+// Colour and word for each day status of the "Next 7 days" strip.
+const dayLook = {
+  Yours: { label: 'Yours', bg: '#f8c99a', fg: colors.orangeInk, num: colors.orangeInk },
+  Open: { label: 'Open', bg: colors.orangeSoft, fg: colors.orangeInk, num: colors.text },
+  Locked: { label: 'Locked', bg: 'transparent', fg: colors.muted, num: colors.text },
+  Full: { label: 'Full', bg: 'transparent', fg: colors.muted, num: colors.text },
+  None: { label: '–', bg: 'transparent', fg: colors.muted, num: colors.muted },
+};
+
+const week = StyleSheet.create({
+  strip: { flexDirection: 'row', padding: 6, gap: 2 },
+  day: { flex: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 2, borderRadius: 14, minWidth: 0 },
+  icon: { height: 28, justifyContent: 'center' },
+  picked: { borderWidth: 2, borderColor: colors.orange },
+});
 
 const hero = StyleSheet.create({
   card: { backgroundColor: '#c4541f', borderRadius: 26, padding: 20, marginBottom: 14, overflow: 'hidden',
