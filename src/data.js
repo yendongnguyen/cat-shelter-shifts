@@ -57,22 +57,38 @@ const weekShifts = [
 ];
 
 // week 0 is this week. The same shifts are added for next week (week 1),
-// with their own ids and no changes yet.
+// with their own ids (s1-next, s2-next, ...).
 export const initialShifts = [
   ...weekShifts,
   ...weekShifts.map((s) => ({ ...s, id: `${s.id}-next`, week: 1, date: dateOf(s.day, 1) })),
 ];
 
-// Changes to the regular schedule this week.
+// The coming time of a shift: this week's one if it is not over yet, else next week's.
+// So the changes and the handover note always sit on the same days as the
+// "Next 7 days" strip and "Your next shift", never on days that have passed.
+function isOver(s) {
+  const [d, m, y] = s.date.split('/').map(Number);
+  const [h, min = 0] = String(s.time).split('–').pop().split(':').map(Number);
+  return new Date(y, m - 1, d, h, min) <= today;
+}
+function coming(id) {
+  const s = weekShifts.find((x) => x.id === id);
+  return isOver(s) ? { id: `${id}-next`, week: 1 } : { id, week: 0 };
+}
+
+// Changes to the regular schedule in the coming days.
 // kind: cancelled | swapped | newTrip. takenBy is set when an open shift is taken.
 export const initialChanges = [
-  { id: 'c1', shiftId: 's8', kind: 'cancelled', who: 'Aino' },
-  { id: 'c2', shiftId: 's13', kind: 'cancelled', who: 'Mikko' },
-  { id: 'c3', shiftId: 's5', kind: 'swapped', who: 'Ville', to: 'Elias' },
-  { id: 'c4', shiftId: 's10', kind: 'newTrip', who: 'Jari' },
+  { id: 'c1', shiftId: coming('s8').id, kind: 'cancelled', who: 'Aino' },
+  { id: 'c2', shiftId: coming('s13').id, kind: 'cancelled', who: 'Mikko' },
+  { id: 'c3', shiftId: coming('s5').id, kind: 'swapped', who: 'Ville', to: 'Elias' },
+  { id: 'c4', shiftId: coming('s10').id, kind: 'newTrip', who: 'Jari' },
 ];
 
 // Handover notes, written on a shift and shown on the next shift.
+// Mikko's note is written on the Thursday morning shift (s7) just before the
+// coming Thursday evening shift (s8), so it is shown there.
+const noteWeek = coming('s8').week;
 export const initialNotes = {
-  s7: { text: 'Miro ate little this morning. Cat litter is running low.', by: 'Mikko', time: `Thu ${dateOf('Thu')} 9:50` },
+  [noteWeek ? 's7-next' : 's7']: { text: 'Miro ate little this morning. Cat litter is running low.', by: 'Mikko', time: `Thu ${dateOf('Thu', noteWeek)} 9:50` },
 };

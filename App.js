@@ -82,7 +82,7 @@ export default function App() {
 
         <View style={s.sheetBody}>
           {openShift ? (
-            <ShiftDetailScreen persona={persona} shift={openShift} shifts={shifts} notes={notes} onSaveNote={saveNote} onTake={take} />
+            <ShiftDetailScreen persona={persona} shift={openShift} shifts={shifts} changes={changes} notes={notes} onSaveNote={saveNote} onTake={take} />
           ) : tab === 'changes' ? (
             <ChangesScreen persona={persona} shifts={shifts} changes={changes} onTake={take} onOpen={setOpenId} />
           ) : (

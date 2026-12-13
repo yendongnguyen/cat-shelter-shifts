@@ -50,6 +50,7 @@ const statusStyles = {
   Open: { label: '● Open – needs a volunteer', bg: colors.orangeSoft, fg: colors.orangeInk },
   Swapped: { label: '⇄ Swapped', bg: colors.blueSoft, fg: colors.blueInk },
   Changed: { label: '! Changed', bg: colors.orangeSoft, fg: colors.orangeInk },
+  Cancelled: { label: '✕ Cancelled by you', bg: colors.neutralSoft, fg: colors.neutralInk },
 };
 export function StatusWord({ status, testID }) {
   const s = statusStyles[status];

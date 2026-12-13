@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
 import { T, colors, styles, StatusWord, Button, SectionTitle, Card, Row } from '../ui';
 import { CatFace, ShiftIcon, Paw } from '../icons';
-import { nextMyShift, nextSevenDays, isDone, myStatus, changeStatus, changeText, missingTraining, nb, dayLabel } from '../logic';
+import { nextMyShift, nextSevenDays, isDone, cancelledByMe, myStatus, changeStatus, changeText, missingTraining, nb, dayLabel } from '../logic';
 
 export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen }) {
   const next = nextMyShift(shifts, persona.name);
-  const days = nextSevenDays(shifts, persona);
+  const days = nextSevenDays(shifts, persona, changes);
   const [pickedDay, setPickedDay] = useState(null); // day opened in the 7-day strip
   const picked = days.find((d) => d.key === pickedDay);
   const byId = Object.fromEntries(shifts.map((s) => [s.id, s]));
@@ -39,7 +39,7 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
           <View style={hero.cat}><CatFace size={96} fur="#fdede4" inner="#f6b38f" eyes="#7a2f10" /></View>
           <T size={15} semi color="#ffe9dc">{persona.role}</T>
           <T size={24} bold color="#fff" style={{ marginTop: 4, marginRight: 90 }}>
-            {persona.role === 'Coordinator' ? 'All changes of this week' : 'No upcoming shifts'}
+            {persona.role === 'Coordinator' ? 'All coming changes' : 'No upcoming shifts'}
           </T>
           <T size={16} color="#fff" style={{ marginRight: 90 }}>
             {persona.role === 'Coordinator' ? 'are listed below.' : 'Take an open shift below.'}
@@ -86,8 +86,8 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
                   <View style={{ flex: 1 }}>
                     <T size={15} color={colors.muted}>{dayLabel(s)} {nb(s.time)}</T>
                     <T size={17} semi>{s.type}</T>
-                    <T size={15} color={done ? colors.muted : s.volunteer ? colors.text : colors.orangeInk}>
-                      {done ? `✓ Done · ${who}` : s.volunteer ? who : '● Open · nobody yet'}
+                    <T size={15} color={done || cancelledByMe(changes, s, persona.name) ? colors.muted : s.volunteer ? colors.text : colors.orangeInk}>
+                      {done ? `✓ Done · ${who}` : s.volunteer ? who : cancelledByMe(changes, s, persona.name) ? '✕ Cancelled by you' : '● Open · nobody yet'}
                     </T>
                   </View>
                 </View>
@@ -109,14 +109,15 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
         ))}
       </View>
 
-      {/* UI-2 → R3, R4: every change of the week below my own shift (F1, K1) */}
+      {/* UI-2 → R3, R4: every coming change below my own shift (F1, K1) */}
       <SectionTitle right={openCount > 0 && <T size={15} semi color={colors.orangeInk}>{openCount} open</T>}>
-        This week · {list.length} changes
+        Coming up · {list.length} changes
       </SectionTitle>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {list.map((c, i) => {
           const s = byId[c.shiftId];
-          const status = changeStatus(c, s);
+          // A shift the persona cancelled is not offered back to them (no Take button).
+          const status = cancelledByMe(changes, s, persona.name) ? 'Cancelled' : changeStatus(c, s);
           const missing = missingTraining(persona, s);
           return (
             <Row key={c.id} first={i === 0} accent={status === 'Open'} onPress={() => onOpen(s.id)} testID={`change-${c.id}`}>
@@ -152,6 +153,7 @@ export default function ChangesScreen({ persona, shifts, changes, onTake, onOpen
 const dayLook = {
   Yours: { label: 'Yours', bg: '#f8c99a', fg: colors.orangeInk, num: colors.orangeInk },
   Open: { label: 'Open', bg: colors.orangeSoft, fg: colors.orangeInk, num: colors.text },
+  Cancelled: { label: 'Cancelled', bg: colors.neutralSoft, fg: colors.neutralInk, num: colors.muted },
   Locked: { label: 'Locked', bg: 'transparent', fg: colors.muted, num: colors.text },
   Full: { label: 'Full', bg: 'transparent', fg: colors.muted, num: colors.text },
   None: { label: '–', bg: 'transparent', fg: colors.muted, num: colors.muted },

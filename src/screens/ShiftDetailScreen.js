@@ -3,15 +3,16 @@ import { ScrollView, View, TextInput, Linking } from 'react-native';
 import { T, colors, styles, Button, SectionTitle, StatusWord, Card, Row, ScaleContext } from '../ui';
 import { CatFace, ShiftIcon } from '../icons';
 import { cats } from '../data';
-import { previousShift, missingTraining, nb, dayLabel } from '../logic';
+import { previousShift, missingTraining, cancelledByMe, nb, dayLabel } from '../logic';
 
-export default function ShiftDetailScreen({ persona, shift, shifts, notes, onSaveNote, onTake }) {
+export default function ShiftDetailScreen({ persona, shift, shifts, changes = [], notes, onSaveNote, onTake }) {
   const [draft, setDraft] = useState('');
   const k = useContext(ScaleContext);
   const prev = previousShift(shifts, shift.id);
   const handover = prev ? notes[prev.id] : null;
   const isMine = shift.volunteer === persona.name;
   const missing = missingTraining(persona, shift);
+  const cancelled = cancelledByMe(changes, shift, persona.name); // not offered back to the one who cancelled
   const myNote = notes[shift.id];
 
   const openMap = () => {
@@ -33,8 +34,8 @@ export default function ShiftDetailScreen({ persona, shift, shifts, notes, onSav
           {shift.volunteer ? `Volunteer: ${shift.volunteer}` : 'Volunteer: nobody yet'}
           {shift.needs ? ' · needs medication training' : ''}
         </T>
-        <StatusWord status={shift.volunteer ? 'Taken' : 'Open'} />
-        {!shift.volunteer && (missing ? (
+        <StatusWord status={shift.volunteer ? 'Taken' : cancelled ? 'Cancelled' : 'Open'} />
+        {!shift.volunteer && !cancelled && (missing ? (
           <View style={styles.locked} testID={`locked-detail-${shift.id}`}>
             <T size={15} color={colors.neutralInk}>🔒 Needs {missing}</T>
           </View>
