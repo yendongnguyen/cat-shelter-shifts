@@ -4,7 +4,15 @@ import Svg, { Circle, Path, Rect, G } from 'react-native-svg';
 // Round profile picture of a persona: a photo, or a drawn cat on a pastel circle.
 export function Avatar({ avatar, size = 40 }) {
   const ring = { width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: '#ffffff', overflow: 'hidden' };
-  if (avatar.photo) return <Image source={require('../assets/profile.jpg')} style={ring} />;
+  // The round frame and white ring sit on a View around the photo: an Image that
+  // has its own border, radius and overflow can show up empty on the phone.
+  if (avatar.photo) {
+    return (
+      <View style={[ring, { backgroundColor: '#e7e2da' }]}>
+        <Image source={require('../assets/profile.jpg')} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+      </View>
+    );
+  }
   return (
     <View style={[ring, { backgroundColor: avatar.bg, alignItems: 'center', justifyContent: 'center' }]}>
       <CatFace size={size * 0.82} fur={avatar.fur} inner={avatar.inner} stripes={avatar.stripes} eyes={avatar.eyes} />
